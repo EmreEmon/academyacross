@@ -1,0 +1,948 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="across — a quarterly publication from the Marketing + Media Alliance. Explore each issue by region, country, topic and content type." />
+    <title>across — MMA Quarterly</title>
+    <style>
+      @font-face { font-family: 'Sohne'; src: url('./assets/fonts/sohne-leicht.otf') format('opentype'); font-weight: 400; }
+      @font-face { font-family: 'Sohne'; src: url('./assets/fonts/sohne-halbfett.otf') format('opentype'); font-weight: 700; }
+      @font-face { font-family: 'Tiempos'; src: url('./assets/fonts/tiempostext-regular.otf') format('opentype'); font-weight: 400; }
+      @font-face { font-family: 'Tiempos'; src: url('./assets/fonts/tiempostext-medium.otf') format('opentype'); font-weight: 600; }
+
+      :root {
+        --ink: #111315;
+        --muted: #6d726f;
+        --paper: #f2efe8;
+        --paper-deep: #e5e1d7;
+        --white: #fbfaf7;
+        --gold: #ffa400;
+        --gold-dark: #e25700;
+        --emerald: #00ab84;
+        --line: rgba(17, 19, 21, 0.14);
+        --serif: 'Tiempos', Georgia, serif;
+        --sans: 'Sohne', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --mono: 'DM Mono', ui-monospace, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+      button, select { font: inherit; }
+      button { cursor: pointer; }
+      a { color: inherit; }
+      ::selection { background: var(--gold); color: var(--ink); }
+      :focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 3px; }
+
+      .topbar { background: var(--ink); color: var(--white); padding: 16px 5vw; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+      .brand { display: flex; align-items: center; gap: 18px; text-decoration: none; }
+      .brand img { width: 112px; height: auto; }
+      .brand-lockup { border-left: 1px solid rgba(255,255,255,.28); padding-left: 18px; font-size: 12px; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; color: #b9bfbb; }
+      .topbar nav { display: flex; gap: 24px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+      .topbar nav a { color: #d9ddd9; text-decoration: none; }
+      .topbar nav a:hover { color: white; }
+
+      /* ---------- issue switcher ---------- */
+      .issue-bar { position: sticky; top: 0; z-index: 40; background: var(--ink); border-top: 1px solid rgba(255,255,255,.14); border-bottom: 1px solid rgba(255,255,255,.14); padding: 0 5vw; display: flex; align-items: stretch; gap: 0; overflow-x: auto; }
+      .issue-bar-label { display: flex; align-items: center; padding-right: 20px; color: #7f8783; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+      .issue-tab { position: relative; background: transparent; border: 0; border-left: 1px solid rgba(255,255,255,.14); color: #9ba29e; padding: 14px 22px; display: flex; flex-direction: column; gap: 3px; text-align: left; white-space: nowrap; transition: color .2s ease, background .2s ease; }
+      .issue-tab:last-child { border-right: 1px solid rgba(255,255,255,.14); }
+      .issue-tab strong { font-size: 14px; letter-spacing: -.02em; }
+      .issue-tab span { font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; }
+      .issue-tab:hover { color: var(--white); background: rgba(255,255,255,.05); }
+      .issue-tab[aria-current='true'] { background: var(--gold); color: var(--ink); }
+      .issue-tab[aria-current='true'] span { opacity: .72; }
+      .issue-tab:disabled { color: #5b625e; cursor: not-allowed; background: transparent; }
+      .issue-tab:disabled:hover { background: transparent; color: #5b625e; }
+
+      .masthead { background: #f7f7f5; border-bottom: 1px solid var(--line); }
+      .masthead-visual { position: relative; overflow: hidden; }
+      .masthead img { display: block; width: 100%; height: auto; }
+      .masthead-art { position: absolute; left: 46.45%; top: 22.35%; width: 24.55%; aspect-ratio: 1; pointer-events: none; }
+      .masthead-globe-cover { position: absolute; inset: -1.5%; border-radius: 50%; background: radial-gradient(circle at 45% 38%, rgba(255,255,255,.98), rgba(246,246,244,.98) 68%, rgba(231,231,228,.92)); }
+      .vector-globe { position: absolute; inset: 0; overflow: hidden; border: 2px solid #575757; border-radius: 50%; box-shadow: inset -18px -14px 22px rgba(0,0,0,.05), inset 12px 10px 18px rgba(255,255,255,.48); }
+      .globe-latitudes, .globe-longitudes { position: absolute; inset: -4%; }
+      .globe-latitude, .globe-longitude { position: absolute; display: block; border: 1.5px solid #575757; border-radius: 50%; }
+      .globe-latitude { left: -2%; width: 104%; height: 22%; }
+      .globe-latitude.lat-1 { top: 12%; } .globe-latitude.lat-2 { top: 27%; } .globe-latitude.lat-3 { top: 42%; } .globe-latitude.lat-4 { top: 57%; } .globe-latitude.lat-5 { top: 72%; }
+      .globe-longitude { top: -2%; height: 104%; width: 15%; left: 42.5%; transform-origin: 50% 50%; animation: meridian-sweep 10s linear infinite; }
+      .globe-longitude.lon-2 { width: 32%; left: 34%; } .globe-longitude.lon-3 { width: 52%; left: 24%; } .globe-longitude.lon-4 { width: 73%; left: 13.5%; } .globe-longitude.lon-5 { width: 94%; left: 3%; }
+      .globe-shine { position: absolute; inset: 8% 18% 45% 10%; border-radius: 50%; background: linear-gradient(115deg, rgba(255,255,255,.44), transparent 52%); filter: blur(6px); }
+      .globe-longitude.lon-2 { animation-delay: -2s; } .globe-longitude.lon-3 { animation-delay: -4s; } .globe-longitude.lon-4 { animation-delay: -6s; } .globe-longitude.lon-5 { animation-delay: -8s; }
+      @keyframes meridian-sweep { 0%, 100% { transform: translateX(0) scaleX(1); } 25% { transform: translateX(-2%) scaleX(.16); } 50% { transform: translateX(0) scaleX(1); } 75% { transform: translateX(2%) scaleX(.16); } }
+      .masthead-meta { display: flex; justify-content: space-between; gap: 24px; padding: 12px 5vw; background: var(--gold); color: var(--ink); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+      .hero { min-height: 560px; padding: 76px 5vw 36px; background: var(--ink); color: var(--white); position: relative; overflow: hidden; }
+      .hero::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .16; background-image: linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
+      .hero-grid { position: relative; z-index: 1; max-width: 1440px; margin-left: auto; margin-right: auto; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr); gap: 72px; align-items: end; }
+      .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+      h1 { margin: 22px 0 24px; max-width: 820px; font-size: clamp(52px, 7.4vw, 118px); line-height: .9; letter-spacing: -.072em; font-weight: 700; }
+      .hero-copy { max-width: 515px; color: #bfc4c0; font-size: 17px; line-height: 1.65; }
+      .hero-note { align-self: stretch; border-left: 1px solid rgba(255,255,255,.24); padding: 8px 0 0 28px; display: flex; flex-direction: column; justify-content: end; }
+      .hero-note p { margin: 0 0 20px; max-width: 430px; font-family: var(--serif); font-size: clamp(24px, 2.7vw, 39px); line-height: 1.1; letter-spacing: -.035em; }
+      .hero-note small { color: #8e9691; font-family: var(--mono); font-size: 10px; line-height: 1.6; max-width: 320px; }
+
+      .signal-strip { position: relative; z-index: 2; max-width: 1440px; margin: -1px auto 0; padding: 0 5vw; display: grid; grid-template-columns: repeat(6, 1fr); background: var(--gold); color: var(--ink); }
+      .signal { padding: 22px 18px 20px; border-right: 1px solid rgba(0,0,0,.2); }
+      .signal:first-child { padding-left: 0; }
+      .signal:last-child { border-right: 0; }
+      .signal-value { display: block; font-family: var(--serif); font-size: clamp(26px, 2.4vw, 34px); line-height: 1; }
+      .signal-label { display: block; margin-top: 8px; font-family: var(--mono); font-size: 10px; line-height: 1.35; text-transform: uppercase; letter-spacing: .06em; opacity: .76; }
+
+      main { max-width: 1440px; margin: 0 auto; }
+      .section { padding: 100px 5vw; }
+      .section-head { display: flex; justify-content: space-between; gap: 32px; align-items: end; margin-bottom: 38px; }
+      .section-title { margin: 12px 0 0; font-size: clamp(34px, 4.5vw, 64px); line-height: .98; letter-spacing: -.06em; max-width: 630px; }
+      .section-intro { max-width: 350px; color: var(--muted); line-height: 1.6; font-size: 14px; }
+      .explore-section { background: var(--white); }
+
+      /* ---------- explore layout ---------- */
+      .explore-layout { display: grid; grid-template-columns: 290px 1fr; grid-template-areas: 'regions results' 'refine refine'; align-items: start; column-gap: 0; row-gap: 34px; }
+
+      /* ---------- cartogram atlas ---------- */
+      /* Vertical list: one global tier plus four regions, in REGIONS order. */
+      .atlas { grid-area: regions; display: flex; flex-direction: column; }
+      .atlas-tile { position: relative; background: var(--white); border: 1px solid var(--line); border-top: 0; border-right: 0; padding: 20px 20px 18px; display: flex; flex-direction: column; gap: 10px; text-align: left; color: var(--ink); transition: background .2s ease, color .2s ease; }
+      .atlas-tile:first-child { border-top: 1px solid var(--line); }
+      .atlas-tile:hover:not(:disabled):not([aria-pressed='true']) { background: var(--paper); }
+      .atlas-tile[aria-pressed='true'] { background: var(--ink); color: var(--white); }
+      .atlas-tile:disabled { cursor: default; opacity: .42; }
+      .atlas-region { font-family: var(--sans); font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-transform: none; }
+      .atlas-count { font-family: var(--mono); font-size: 11px; opacity: .6; }
+      .atlas-marks { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; }
+      .atlas-marks i { width: 13px; height: 13px; border-radius: 50%; background: var(--gold); display: block; }
+      .atlas-countries { margin-top: auto; font-family: var(--mono); font-size: 9px; line-height: 1.6; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+      .atlas-tile[aria-pressed='true'] .atlas-countries { color: #a8afab; }
+      .atlas-topics { display: none; }
+      .atlas-topics em { font-family: var(--mono); font-style: normal; font-size: 9px; letter-spacing: .05em; text-transform: uppercase; padding: 3px 7px; border: 1px solid var(--line); color: var(--muted); }
+      .atlas-tile[aria-pressed='true'] .atlas-topics em { border-color: rgba(255,255,255,.24); color: #b6bcb8; }
+
+      .refine { grid-area: refine; border: 1px solid var(--line); background: var(--paper); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+      .refine-row { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+      .refine-row[hidden] { display: none; } /* class rule would otherwise beat the UA [hidden] rule */
+      .refine-key { flex: 0 0 96px; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+      .chip { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: 12px; transition: .18s ease; }
+      .chip:hover { border-color: var(--ink); }
+      .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: white; }
+      .chip[aria-pressed='true']::before { content: '×'; margin-right: 6px; color: var(--gold); }
+      .chip:disabled { opacity: .32; cursor: default; }
+      .refine-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 14px; }
+      .refine-count { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+      .refine-count b { color: var(--ink); }
+      .reset { border: 0; color: var(--muted); background: transparent; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+      .reset:hover { color: var(--ink); }
+      .reset:disabled { opacity: .35; cursor: default; text-decoration: none; }
+
+      /* ---------- story grid ---------- */
+      .story-grid { grid-area: results; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .story { background: var(--white); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; gap: 10px; min-height: 232px; }
+      .story:nth-child(2n+1) { border-left: 1px solid var(--line); }
+      .story:nth-child(-n+2) { border-top: 1px solid var(--line); }
+      .story-meta { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 9px; text-transform: uppercase; color: var(--gold-dark); letter-spacing: .06em; }
+      .story-meta b { color: var(--muted); font-weight: 400; }
+      .story h3 { margin: 4px 0 0; font-size: 20px; line-height: 1.15; letter-spacing: -.04em; }
+      .story p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+      .story-source { margin-top: auto; padding-top: 10px; color: var(--gold-dark); font-family: var(--mono); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+      .story-source:hover { color: var(--ink); }
+      .empty { grid-column: 1 / -1; background: var(--white); padding: 44px 24px; color: var(--muted); font-size: 14px; line-height: 1.6; text-align: center; }
+      .empty button { margin-left: 6px; }
+
+      /* ---------- signals ---------- */
+      .signals-section { background: var(--ink); color: var(--white); }
+      .signals-section .section-intro { color: #aab0ad; }
+      .signals-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.2); align-items: stretch; }
+      .signal-card { grid-column: span 1; background: var(--ink); border: 0; color: var(--white); padding: 24px; min-height: 0; display: flex; flex-direction: column; text-align: left; transition: background .2s ease; }
+      .signal-card:hover { background: #1e2222; }
+      .signal-card[aria-expanded='true'] { background: #191d1d; }
+      .signal-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .signal-index { font-family: var(--mono); color: var(--gold); font-size: 11px; }
+      .signal-toggle { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #8f9793; display: flex; align-items: center; gap: 7px; }
+      .signal-toggle i { display: inline-block; width: 15px; height: 15px; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; position: relative; font-style: normal; }
+      .signal-toggle i::before, .signal-toggle i::after { content: ''; position: absolute; background: #cfd4d1; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+      .signal-toggle i::before { width: 7px; height: 1px; }
+      .signal-toggle i::after { width: 1px; height: 7px; transition: opacity .2s ease; }
+      .signal-card[aria-expanded='true'] .signal-toggle i::after { opacity: 0; }
+      .signal-card h3 { margin: 44px 0 0; max-width: 300px; font-family: var(--serif); font-size: 25px; line-height: 1.06; font-weight: 600; }
+      .signal-lede { margin: 14px 0 0; max-width: 300px; color: #9ca39e; font-size: 12px; line-height: 1.5; }
+      .signal-panel { grid-column: 1 / -1; background: #191d1d; border-top: 1px solid rgba(255,255,255,.18); padding: 26px 24px; }
+      .signal-detail-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+      .proof { border-left: 2px solid var(--gold); padding-left: 14px; }
+      .proof strong { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin-bottom: 7px; }
+      .proof span { color: #b4bab6; font-size: 13px; line-height: 1.55; }
+      .signal-link { display: inline-block; margin-top: 22px; color: var(--gold); font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid rgba(255,164,0,.4); padding-bottom: 3px; }
+      .signal-link:hover { color: var(--white); border-color: var(--white); }
+
+      /* ---------- archive ---------- */
+      .archive-section { background: var(--paper-deep); }
+      .archive-grid { display: flex; flex-direction: column; }
+      .issue-row { display: grid; grid-template-columns: 118px 132px minmax(0, 1fr) 150px; align-items: center; gap: 16px; padding: 18px 20px; border: 1px solid var(--line); border-top: 0; background: transparent; text-align: left; color: var(--ink); transition: background .2s ease; }
+      .issue-row:first-child { border-top: 1px solid var(--line); }
+      .issue-row:hover:not(:disabled):not([aria-current='true']) { background: rgba(255,255,255,.6); }
+      .issue-row:disabled { cursor: not-allowed; opacity: .5; border-style: dashed; }
+      .issue-row[aria-current='true'] { background: rgba(255,164,0,.1); }
+      .issue-status { color: var(--muted); font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+      .issue-quarter { font-family: var(--serif); font-size: 20px; letter-spacing: -.03em; }
+      .issue-summary { color: var(--muted); font-size: 12px; line-height: 1.5; }
+      .issue-link { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; text-align: right; }
+
+      footer { padding: 24px 5vw 34px; background: var(--ink); color: #9da49f; display: flex; justify-content: space-between; gap: 24px; font-size: 11px; line-height: 1.6; }
+      footer strong { color: white; }
+      footer p { margin: 0; max-width: 650px; }
+
+      @media (max-width: 1080px) {
+        .signals-grid, .signal-detail-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        /* Results column is too narrow for 2 cards before the sidebar itself collapses at 900px. */
+        .story-grid { grid-template-columns: 1fr; }
+        .story { border-left: 1px solid var(--line); }
+        .story:nth-child(n) { border-top: 0; }
+        .story:first-child { border-top: 1px solid var(--line); }
+      }
+      @media (max-width: 900px) {
+        .hero-grid { grid-template-columns: 1fr; }
+        .hero { min-height: auto; padding-top: 58px; }
+        .hero-note { margin-top: 40px; border-left: 0; border-top: 1px solid rgba(255,255,255,.24); padding: 24px 0 0; }
+        .signal-strip { grid-template-columns: repeat(3, 1fr); }
+        .signal:nth-child(3), .signal:nth-child(6) { border-right: 0; } .signal:nth-child(4), .signal:nth-child(5), .signal:nth-child(6) { border-top: 1px solid rgba(0,0,0,.2); }
+        .explore-layout { grid-template-columns: 1fr; grid-template-areas: 'regions' 'refine' 'results'; }
+        .atlas-tile { border-right: 1px solid var(--line); }
+        .refine-key { flex-basis: 100%; }
+      }
+      @media (max-width: 600px) {
+        .topbar { padding: 14px 20px; } .topbar nav { display: none; }
+        .issue-bar { padding: 0 20px; } .issue-bar-label { display: none; }
+        .issue-tab { padding: 12px 16px; }
+        .masthead-meta { flex-direction: column; gap: 6px; padding: 10px 20px; }
+        .hero, .section { padding-left: 20px; padding-right: 20px; }
+        h1 { font-size: clamp(46px, 14vw, 78px); }
+        .signal-strip { padding: 0 20px; grid-template-columns: repeat(2, 1fr); }
+        .signal { padding: 18px 12px; } .signal:first-child { padding-left: 0; }
+        .signal:nth-child(2), .signal:nth-child(4), .signal:nth-child(6) { border-right: 0; } .signal:nth-child(3), .signal:nth-child(5) { padding-left: 0; }
+        .section { padding-top: 66px; padding-bottom: 66px; }
+        .section-head { display: block; } .section-intro { margin-top: 20px; }
+        .issue-row { grid-template-columns: 1fr; gap: 4px; }
+        .issue-link { text-align: left; }
+        .signals-grid, .signal-detail-grid { grid-template-columns: 1fr; }
+        footer { display: block; padding: 24px 20px 30px; } footer p + p { margin-top: 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .globe-longitude { animation: none; }
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="across home">
+        <img src="./assets/mma-primary-2c-on-black.png" alt="Marketing + Media Alliance" />
+        <span class="brand-lockup">Marketing + Media Alliance (MMA)<br />across / Quarterly series</span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#signals">Signals</a>
+        <a href="#explore">Explore</a>
+        <a href="#archive">Archive</a>
+      </nav>
+    </header>
+
+    <div class="issue-bar" id="issueBar" role="tablist" aria-label="Select an issue">
+      <span class="issue-bar-label">Reading issue</span>
+    </div>
+
+    <section class="masthead" aria-label="across masthead">
+      <div class="masthead-visual">
+        <img id="mastheadImage" src="./assets/across-masthead.png" alt="across, a quarterly publication from the Marketing + Media Alliance" />
+        <div class="masthead-art" aria-hidden="true">
+          <div class="masthead-globe-cover"></div>
+          <div class="vector-globe">
+            <div class="globe-latitudes">
+              <span class="globe-latitude lat-1"></span><span class="globe-latitude lat-2"></span><span class="globe-latitude lat-3"></span><span class="globe-latitude lat-4"></span><span class="globe-latitude lat-5"></span>
+            </div>
+            <div class="globe-longitudes">
+              <span class="globe-longitude lon-1"></span><span class="globe-longitude lon-2"></span><span class="globe-longitude lon-3"></span><span class="globe-longitude lon-4"></span><span class="globe-longitude lon-5"></span>
+            </div>
+            <span class="globe-shine"></span>
+          </div>
+        </div>
+      </div>
+      <div class="masthead-meta"><span id="mastheadPeriod"></span><span id="mastheadKind"></span></div>
+    </section>
+
+    <section class="hero" id="top">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow" id="heroEyebrow"></p>
+          <h1 id="heroTitle"></h1>
+          <p class="hero-copy" id="heroCopy"></p>
+        </div>
+        <div class="hero-note">
+          <p id="heroNote"></p>
+          <small id="heroNoteMeta"></small>
+        </div>
+      </div>
+    </section>
+
+    <div class="signal-strip" id="signalStrip" aria-label="Issue highlights"></div>
+
+    <main>
+      <section class="section signals-section" id="signals">
+        <div class="section-head">
+          <div><div class="eyebrow">01 / Signals</div><h2 class="section-title" id="signalsTitle"></h2></div>
+          <p class="section-intro" id="signalsIntro"></p>
+        </div>
+        <div class="signals-grid" id="signalsGrid"></div>
+      </section>
+
+      <section class="section explore-section" id="explore">
+        <div class="section-head">
+          <div><div class="eyebrow">02 / Explore the issue</div><h2 class="section-title" id="exploreTitle"></h2></div>
+          <p class="section-intro">One global tier and four regions. Select a tier, then narrow by country, topic or format.</p>
+        </div>
+
+        <div class="explore-layout">
+          <div class="atlas" id="atlas" aria-label="Regional activity in this issue"></div>
+
+          <div class="refine" id="refine">
+            <div class="refine-row" id="countryRow" hidden><span class="refine-key">Country</span><span id="countryChips" style="display: contents"></span></div>
+            <div class="refine-row"><span class="refine-key">Topic</span><span id="topicChips" style="display: contents"></span></div>
+            <div class="refine-row"><span class="refine-key">Format</span><span id="typeChips" style="display: contents"></span></div>
+            <div class="refine-foot">
+              <span class="refine-count" id="refineCount" aria-live="polite"></span>
+              <button class="reset" id="resetFilters" type="button">Clear all filters</button>
+            </div>
+          </div>
+
+          <div class="story-grid" id="storyGrid"></div>
+        </div>
+      </section>
+
+      <section class="section archive-section" id="archive">
+        <div class="section-head">
+          <div><div class="eyebrow">03 / Quarterly archive</div><h2 class="section-title">One platform.<br />Every quarter.</h2></div>
+          <p class="section-intro">across is a living record of the global marketing community. Each issue keeps its own editorial frame, and only one issue is ever on the page.</p>
+        </div>
+        <div class="archive-grid" id="archiveGrid"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p><strong>across</strong><br />A quarterly publication from the Marketing + Media Alliance.</p>
+      <p id="footerNote"></p>
+    </footer>
+
+    <script>
+      /* =====================================================================
+         DATA. One object per issue. Nothing is shared between issues, so only
+         the selected quarter is ever rendered to the page.
+         ===================================================================== */
+
+      /* One global tier plus four regions. North America activity is MMA global
+         activity, so it lives inside Global rather than as a sixth region. */
+      const REGIONS = ['Global', 'Europe', 'MEA', 'APAC', 'LATAM'];
+
+      const ISSUES = [
+        {
+          id: 'q1-2026',
+          quarter: 'Q1 2026',
+          period: 'January — March',
+          status: 'Published',
+          summary: 'Research-led quarter. AI moves from pilot to system, and data maturity separates the leaders.',
+          heroTitle: 'The quarter the evidence arrived.',
+          heroCopy: 'A quarterly view of the events, ideas, research and people moving marketing forward across the MMA community.',
+          heroNote: 'AI stopped being a pilot this quarter. The research says the winners treated it as a system.',
+          heroNoteMeta: 'Global · Europe · MEA · APAC · LATAM<br />January — March 2026',
+          exploreTitle: 'One global tier.<br />Four regions.',
+          signalsTitle: 'The message of the quarter.',
+          signalsIntro: 'Six readings of a single quarter. Open any one to see the evidence underneath it.',
+          footerNote: 'Q1 2026 is an editorial prototype based on regional MMA activity. Public release copy, source links and brand approvals should be confirmed with MMA before publication.',
+          strip: [
+            { value: '13%', label: 'Marketers at advanced data maturity' },
+            { value: '74%', label: 'More value from audience insight' },
+            { value: '64%', label: 'Data Leaders activating, vs 35% average' },
+            { value: '259%', label: 'Peak tested lift in AI personalization' },
+            { value: '4', label: 'Executive councils formed in Türkiye' },
+            { value: '5', label: 'CMO and AI conversations published' }
+          ],
+          stories: [
+            { region: 'APAC', country: 'Regional', topic: 'AI', type: 'Research', title: 'Beyond the Buzz: how AI redefined marketing', copy: 'The brands that treated AI as a system rather than a set of tools were the ones that saw measurable gains, with CAP experiments showing lifts up to 259%.' },
+            { region: 'APAC', country: 'Regional', topic: 'Data', type: 'Research', title: 'Data Leaders: the top 13%', copy: 'Advanced-maturity marketers extract 74% more value from audience insight and activate at nearly double the rate, 64% against 35%. The separator is first-party data ownership, not tooling spend.' },
+            { region: 'APAC', country: 'Regional', topic: 'Commerce', type: 'Research', title: 'The era of converged growth systems', copy: 'Growth no longer runs through channels but through connected experiences where media and commerce meet in the same moment. Siloed channel strategy is named the core 2026 risk, ahead of creativity or technology gaps.' },
+            { region: 'APAC', country: 'Regional', topic: 'AI', type: 'Research', title: 'AI personalization, measured full-funnel', copy: 'Evidence on where personalization drives store traffic and offline sales, where it plateaus, and why it behaves as a growth discipline rather than a media tactic.' },
+            { region: 'LATAM', country: 'Argentina', topic: 'AI', type: 'Podcast', title: 'MODO on AI replacing tasks, not people', copy: 'CMO Federico Barallobre on reorganizing structurally around AI with a Center of Excellence, and the two paths every organization faces: adapt the process, or be disrupted by it.' },
+            { region: 'Global', country: 'Global', topic: 'AI', type: 'Podcast', title: 'Decoding AI: search is being rewritten', copy: 'Yext CEO Michael Walrath argues that inserting ads into AI experiences is the wrong answer and clicks are disappearing. Quantcast CEO Konrad Feldman counters that measurement, not targeting, is the real bottleneck.' },
+            { region: 'Global', country: 'Global', topic: 'Leadership', type: 'Podcast', title: 'Building Better CMOs: rebuilding conviction', copy: 'Starbucks CBO Tressie Lieberman on treating customers as co-creators during a turnaround, and Snap CMO Grace Kao on marketing to mindsets instead of demographics.' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Leadership', type: 'Council', title: 'Türkiye sets its 2026 council structure', copy: 'Four executive councils stood up for the year, covering education, research, legal and AI, each chartered to produce published guidance rather than meeting notes.' },
+            { region: 'MEA', country: 'Türkiye', topic: 'AI', type: 'Event', title: 'MMA NEXT! İstanbul announced', copy: 'Collective Pulse: Powered by AI set as the frame for the İstanbul conference, with the agenda built around AI, data, creativity, retail media and customer experience.', source: 'https://mmaglobal.com/event/mma-next-conference-CollectivePulse-2026', sourceLabel: 'See the programme ↗' },
+            { region: 'Europe', country: 'DACH', topic: 'AI', type: 'Research', title: 'DACH sets the 2026 AI agenda', copy: 'Q1 knowledge-sharing fixed five priority topics before anything launched: AI strategy, governance, personalization, organizational readiness and Future Labs. That agenda became the founding brief for the Think Tanks and Future Labs that opened in Q2.' },
+            { region: 'Europe', country: 'DACH', topic: 'AI', type: 'Future Labs', title: 'Future Labs: the framework before the launch', copy: 'Founding partners were engaged and the collaboration framework defined in Q1, ahead of the three brand-and-technology tracks, Henkel, CUPRA and SEAT, and Bayer, that went live at the April board meeting.' }
+          ],
+          signals: [
+            {
+              title: 'AI stopped being a pilot and became a system.',
+              lede: 'Across three regions the same distinction held: teams that rebuilt the operating model gained, teams that added tools did not.',
+              proofs: [
+                { label: 'APAC retrospective', text: 'Teams moved from experimentation to integration across creativity, media, personalization and decision-making. The thesis was explicit: AI as a system, not a set of tools.' },
+                { label: 'CAP experiments', text: 'Tested performance lifts reached 259% where personalization was run as a continuous programme rather than a campaign.' },
+                { label: 'MODO, Argentina', text: 'A Center of Excellence and a cross-functional team were created before the technology was scaled. AI replaced tasks, not people.' }
+              ]
+            },
+            {
+              title: 'Data maturity, not data volume, separates the leaders.',
+              lede: 'The elite 13% of marketers are not the ones with the most data. They are the ones who own it and act on it.',
+              proofs: [
+                { label: '74% more value', text: 'Data Leaders extract 74% more value from the same audience insight available to everyone else.' },
+                { label: '64% vs 35%', text: 'They activate campaigns from insight at nearly double the rate of the average marketer.' },
+                { label: 'What actually differs', text: 'First-party data ownership, removed silos, advanced analytics investment, and long-term ROI frameworks instead of short-term ROAS chasing.' }
+              ]
+            },
+            {
+              title: 'Growth runs through connected experiences, not channels.',
+              lede: 'The 2026 trends work names the core risk, and it is not a creativity or technology gap.',
+              proofs: [
+                { label: 'The shift', text: 'Media and commerce now meet in the same moment. Growth is a property of the connection, not of any single channel.' },
+                { label: 'The named risk', text: 'Brands that keep choosing siloed channel strategies risk leaving their growth systems disconnected. That is ranked ahead of creative or tech shortfalls.' }
+              ]
+            },
+            {
+              title: 'Personalization is a growth discipline, not a media tactic.',
+              lede: 'New measurement work takes AI personalization past digital-only attribution and into brand and offline outcomes.',
+              proofs: [
+                { label: 'Beyond digital', text: 'Personalization was measured against brand outcomes, in-store traffic and offline sales, not only on-platform conversion.' },
+                { label: 'Where it stops', text: 'The same work identifies where personalization plateaus, which is the part that makes it usable for planning.' }
+              ]
+            },
+            {
+              title: 'Search itself is being rewritten.',
+              lede: 'Two operators with decades in ad tech arrived at the same warning from different directions.',
+              proofs: [
+                { label: 'Michael Walrath, Yext', text: 'Inserting ads into AI experiences is the wrong answer. The future looks more like structured data and value exchange than traditional advertising.' },
+                { label: 'Konrad Feldman, Quantcast', text: 'Measurement, not targeting, is the bottleneck holding marketing back, and AI-washed platforms are masking the structural problem.' },
+                { label: 'The implication', text: 'GEO and SEO assumptions built for a click-based world are, in Walrath’s words, headed for a fast reckoning.' }
+              ]
+            },
+            {
+              title: 'The people question became explicit.',
+              lede: 'Three separate conversations refused the automation framing and put the human relationship at the centre instead.',
+              proofs: [
+                { label: 'MODO, Argentina', text: 'The reorganization was framed as AI replacing tasks, not people. What changed was how work was divided, not who did it.' },
+                { label: 'Starbucks', text: 'Tressie Lieberman’s operating philosophy for the turnaround was treating customers as co-creators rather than a passive audience, including viral moments the brand did not start.' },
+                { label: 'Snap', text: 'Grace Kao markets to mindsets rather than demographics, and built her career following people over job titles.' }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: 'q2-2026',
+          quarter: 'Q2 2026',
+          period: 'April — June',
+          status: 'Published',
+          summary: 'Activity quarter. Conferences, councils and labs turn the Q1 research into market decisions.',
+          heroTitle: 'The quarter it went to market.',
+          heroCopy: 'A quarterly view of the events, ideas, research and people moving marketing forward across the MMA community.',
+          heroNote: 'Explore what is happening across regions, countries and signals.',
+          heroNoteMeta: 'Global · Europe · MEA · APAC · LATAM<br />April — June 2026',
+          exploreTitle: 'One quarter.<br />Many signals.',
+          signalsTitle: 'The themes crossing borders.',
+          signalsIntro: 'The quarter is not one story. These six signals are what connect activity across chapters and markets.',
+          footerNote: 'Q2 2026 is an editorial prototype based on regional MMA activity. Public release copy, source links and brand approvals should be confirmed with MMA before publication.',
+          strip: [
+            { value: '73%', label: 'APAC marketers use GenAI' },
+            { value: '46%', label: 'MEA orgs use AI daily' },
+            { value: '5×', label: 'Movable Middles ROAS' },
+            { value: '195%', label: 'Average KPI improvement with CAP' },
+            { value: '55', label: 'Future Makers projects pitched' },
+            { value: '3', label: 'MMA CONNECT editions across DACH' }
+          ],
+          stories: [
+            { region: 'Global', country: 'United States', topic: 'AI', type: 'Event', title: 'POSSIBLE 2026: Greg Stuart keynote', copy: 'The age of opinion is ending. A keynote on acting on what marketers already know before competitors do.' },
+            { region: 'Global', country: 'Global', topic: 'AI', type: 'Research', title: 'Great Debates: GEO vs. AEO', copy: 'A practitioner conversation with Coca-Cola, AT&T and Mastercard on the zero-click reality.' },
+            { region: 'Global', country: 'Global', topic: 'AI', type: 'Academy', title: 'Decoding AI for Marketers VII', copy: 'MMA training on AI evaluations, the end of A/B testing and agentic commerce readiness.' },
+            { region: 'Europe', country: 'DACH', topic: 'AI', type: 'Event', title: 'MMA CONNECT: Frankfurt, Düsseldorf, Cannes', copy: 'Agentic AI in production cases from WPP Media, Bayer, Henkel and 1&1 Versatel, with CMO tables on the move from experimentation to measurable business value.' },
+            { region: 'Europe', country: 'DACH', topic: 'AI', type: 'Council', title: 'AI Leadership and Creative Think Tanks launch', copy: 'Both think tanks opened at the Frankfurt board meeting, with an agenda set on adoption beyond the hype, personalization at scale and AI governance.' },
+            { region: 'Europe', country: 'DACH', topic: 'AI', type: 'Future Labs', title: 'Future Labs: the first collaboration tracks', copy: 'Three live tracks pairing brands with technology partners: Henkel with Meta and Vidmob on creative effectiveness, CUPRA and SEAT with Google and Monks on agentic advertising, and Bayer on agentic programmatic planning.' },
+            { region: 'MEA', country: 'MENA', topic: 'Leadership', type: 'Community', title: 'Clarity Sessions: When You Can’t Wait', copy: 'MMA MENA’s peer-led series brings marketers together to examine how leaders make confident decisions when time and information are limited.', source: 'https://youtube.com/playlist?list=PLjPZCijmET3XT8c9yvfQ49E1BgSdCFpJ8&si=IypINQUPCmtSIXte', sourceLabel: 'Watch all sessions ↗' },
+            { region: 'MEA', country: 'Türkiye', topic: 'AI', type: 'Event', title: 'MMA NEXT! İstanbul: Collective Pulse', copy: 'Swissôtel The Bosphorus hosted sessions on AI, data, creativity, retail media and customer experience. Full recordings are public.', source: 'https://mmaglobal.com/event/mma-next-conference-CollectivePulse-2026', sourceLabel: 'Watch the sessions ↗' },
+            { region: 'MEA', country: 'Türkiye', topic: 'AI', type: 'Community', title: 'Future Makers by MMA', copy: 'Six MarTech, AdTech and AI ventures cleared accreditation after 55 projects were pitched over three days, and entered mentor matching.', source: 'https://mmaturkiye.org.tr/future-makers', sourceLabel: 'See the cohort ↗' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Retail Media', type: 'Council', title: 'Retail media gets its own council', copy: 'Formed under Mimeda managing director Kına Demirel to bring brands, retailers, agencies and technology providers to one table on research and shared standards.' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Measurement', type: 'Research', title: 'Brand Accountability Study 2026', copy: 'With Kantar Insights across Türkiye, MENA and South Africa: how marketing accountability is defined and measured when brand and performance budgets compete.' },
+            { region: 'MEA', country: 'South Africa', topic: 'AI', type: 'Summit', title: 'CMO AI Transformation Summit', copy: 'AI in digital channels, agentic campaign strategy and the shift to GEO.', source: 'https://mmaglobal.com/cmo-ai-transformation-summit', sourceLabel: 'Summit detail ↗' },
+            { region: 'APAC', country: 'India', topic: 'AI', type: 'Council', title: 'Agentic AI and agentic commerce', copy: 'The H2 2026 AI Council agenda connects GEO, creative effectiveness and responsible AI.' },
+            { region: 'APAC', country: 'India', topic: 'Measurement', type: 'Research', title: 'The R.A.C.E. CTV playbook', copy: 'Reach, Attention, Connections and Effectiveness for connected TV advertising.' },
+            { region: 'APAC', country: 'Vietnam', topic: 'Creativity', type: 'Event', title: 'MMA INNOVATE Vietnam', copy: '65 speakers and more than 35 sessions on first-party data, creators, commerce and AI leadership.' },
+            { region: 'APAC', country: 'Indonesia', topic: 'Retail Media', type: 'Forum', title: 'MMA Marketing Talk 2026', copy: 'Executive conversations on agentic AI, storytelling, data, measurement and e-commerce.' },
+            { region: 'LATAM', country: 'Brazil', topic: 'Creativity', type: 'Awards', title: 'SMARTIES Brasil: award-winning cases', copy: 'HeineQueen, Receitas Inesquecíveis, Haleon and the role of culturally grounded creative.' },
+            { region: 'LATAM', country: 'Argentina', topic: 'AI', type: 'Event', title: 'MMA Impact Argentina', copy: 'A full-day conversation on marketing, business and leadership in the AI era.' }
+          ],
+          signals: [
+            {
+              title: 'AI is moving from experiment to operating model.',
+              lede: 'From DACH governance to India’s agentic commerce agenda, the question is becoming operational clarity rather than capability.',
+              proofs: [
+                { label: 'DACH', text: 'Two think tanks launched with governance, personalization at scale and organizational readiness as the standing agenda.' },
+                { label: 'India', text: 'The H2 AI Council agenda ties GEO, creative effectiveness and responsible AI into one workstream instead of three pilots.' },
+                { label: 'Future Labs', text: 'Three brand and platform tracks exist to produce case studies, not position papers.' }
+              ]
+            },
+            {
+              title: 'Measure the middle, not only the loyal.',
+              lede: 'Movable Middles keep showing a different path to growth than loyalty-weighted planning.',
+              proofs: [
+                { label: 'APAC evidence', text: '$6.70 ROAS against $1.84 for brand loyals, on the same media.' },
+                { label: 'Why it holds', text: 'The households that can still change behaviour are the ones worth the incremental impression.' }
+              ]
+            },
+            {
+              title: 'Retail media is becoming a boardroom topic.',
+              lede: 'Across Türkiye, South Africa and APAC, retail media is being framed as a growth system rather than a channel line item.',
+              proofs: [
+                { label: 'Türkiye', text: 'A dedicated council formed to settle shared terminology, measurement and standards with retailers and brands in the same room.' },
+                { label: 'APAC', text: 'Indonesia’s executive forum put retail media alongside measurement and agentic AI, not inside the media plan.' }
+              ]
+            },
+            {
+              title: 'Creativity remains a competitive edge.',
+              lede: 'As more production becomes automated, creative effectiveness becomes the part that is harder to copy.',
+              proofs: [
+                { label: 'The DACH lab', text: 'Henkel with Meta and Vidmob is testing creative effectiveness directly rather than assuming volume solves it.' },
+                { label: 'Vietnam', text: 'INNOVATE put creators and commerce on the same stage as first-party data.' }
+              ]
+            },
+            {
+              title: 'Community is where the signal gets tested.',
+              lede: 'Roundtables, councils, academies and invite-only rooms are what turn a broad trend into a market decision.',
+              proofs: [
+                { label: 'MENA', text: 'Clarity Sessions built a peer-led format around decisions made with incomplete information.' },
+                { label: 'Türkiye', text: 'Future Makers moved 55 pitched projects to six accredited ventures with mentor matching attached.' }
+              ]
+            },
+            {
+              title: 'Measurement is becoming a regional programme, not a global report.',
+              lede: 'The research that landed this quarter was built for specific markets rather than issued once and translated.',
+              proofs: [
+                { label: 'Brand accountability', text: 'Run with Kantar Insights across Türkiye, MENA and South Africa, examining how accountability is defined when brand and performance budgets compete in the same plan.' },
+                { label: 'India', text: 'The R.A.C.E. framework gives connected TV its own measurement vocabulary: reach, attention, connections and effectiveness.' },
+                { label: 'Why it matters', text: 'A single global benchmark hides the variance that regional teams are actually managing.' }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: 'q3-2026',
+          quarter: 'Q3 2026',
+          period: 'July — September',
+          status: 'In progress',
+          /* Locked: an issue only opens once the quarter closes and the content
+             is editorially signed off. Flip to false to publish. */
+          locked: true,
+          summary: 'Proof quarter. The CMO + CEO Summit puts five findings on the record and names the real bottleneck.',
+          heroTitle: 'The quarter it was proven.',
+          heroCopy: 'Twenty-one sessions delivered by the people who ran the work. Five findings now measured well enough to change how a company plans and spends.',
+          heroNote: 'The measurement problem is largely solved. The operating model is the bottleneck.',
+          heroNoteMeta: 'Global · MEA · APAC<br />July — September 2026',
+          exploreTitle: 'One quarter.<br />Five proofs.',
+          signalsTitle: 'What the evidence now says.',
+          signalsIntro: 'Six signals, and the sixth is a finding that did not work. Seven labs hit the same wall after the method held.',
+          footerNote: 'Q3 2026 is in progress. Summit findings are published with their proof status stated; where evidence is modelled rather than measured, the card says so.',
+          strip: [
+            { value: '23%', label: 'Of firms agree on why marketing exists' },
+            { value: '160%', label: 'Average lift across CAP experiments' },
+            { value: '4×', label: 'Conversion on guideline-compliant creative' },
+            { value: '2×', label: 'Transactions on brand-then-offer sequencing' },
+            { value: '3×', label: 'Dollars per household, high Movable Middles' },
+            { value: '27%', label: 'Expected agentic AI share of marketing teams' }
+          ],
+          stories: [
+            { region: 'Global', country: 'United States', topic: 'Measurement', type: 'Summit', title: 'What We Proved: the Summit on the record', copy: 'Twenty-one sessions delivered by the CMOs and analysts who ran the work. Five findings measured well enough to change how a company plans and spends, each with its proof status stated plainly, including where the evidence stops.', source: 'https://mmaglobal.com/cmosummit2026/what-we-proved', sourceLabel: 'See all five proofs ↗' },
+            { region: 'Global', country: 'United States', topic: 'Measurement', type: 'Future Labs', title: 'Brand is a performance channel', copy: 'AT&T ran a live experiment across 550,000 households. A balanced brand-then-offer sequence transacted at twice the rate of an offer-only schedule and cut cost per incremental conversion by a third. Leading with the offer too early measurably damaged long-term results.' },
+            { region: 'Global', country: 'United States', topic: 'Measurement', type: 'Future Labs', title: 'A master brand’s contribution, at person level', copy: 'Intuit with TransUnion followed 7,000 decision makers to observed QuickBooks transactions. Parent and product brand awareness compounded rather than cannibalised, with the largest effect among prospects who had no existing relationship.' },
+            { region: 'Global', country: 'United States', topic: 'Measurement', type: 'Future Labs', title: 'Movable Middles: the high end beats the low end', copy: 'Campbell’s tested its own hypothesis in production and was wrong. High Movable Middles converted at 3x and delivered 3x dollars per household, while the low group performed at roughly general population. Now extending across 16 leadership brands.' },
+            { region: 'Global', country: 'Global', topic: 'AI', type: 'Future Labs', title: 'AI personalization is an operating model change', copy: 'Roughly 29 CAP experiments average about 160% lift, with AT&T above 200% and the weakest result near 27%. Creative variation is the binding constraint, because AI cannot optimize choices it was never given.' },
+            { region: 'Global', country: 'United States', topic: 'Creativity', type: 'Future Labs', title: 'Creative can be scored like media', copy: 'Kroger and VidMob narrowed 231 AI-tagged attributes to 23 validated guidelines. Compliant assets convert at 4x, and reallocating spend to high-scoring assets doubles conversions with no new creative and no media change.' },
+            { region: 'Global', country: 'Global', topic: 'Marketing Org', type: 'Research', title: 'Only 23% of firms agree on why marketing exists', copy: 'MarCaps research across 843 firms, with Emory’s Goizueta Business School. One single-brand, single-market company produced 28 different answers to the question of marketing’s job.' },
+            { region: 'Global', country: 'Global', topic: 'AI', type: 'Research', title: 'MMA and BCG: vision is running ahead of delivery', copy: 'Across 60 major CMOs, vision self-rates at 6 out of 10 while technology, agency, governance, talent and workflow lag behind it. Agentic AI is expected to make up 27% of the marketing team within three years.' },
+            { region: 'Global', country: 'Global', topic: 'AI', type: 'Webinar', title: 'The GEO question, in five parts', copy: 'A public series taking AI visibility seriously: whether brands can shape how AI describes them, how to monitor reputational risk across prompts and platforms, whether GEO belongs inside SEO, and how to measure influence that never produces a click.', source: 'https://mmaglobal.com/webinars', sourceLabel: 'Register ↗' },
+            { region: 'APAC', country: 'Vietnam', topic: 'Leadership', type: 'Summit', title: 'CMO + CEO Summit Vietnam', copy: 'Competitive advantage defined by the ability to continuously reinvent, not by scale. Paired with the launch of the invitation-only MMA CMO Board and a Future Labs day on four applied MMA frameworks.', source: 'https://mmaglobal.com/event/mma-cmo-ceo-summit-vietnam-2026', sourceLabel: 'Learn more ↗' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Measurement', type: 'Research', title: 'SMARTIES Business Impact Index 2025', copy: 'Türkiye and MEA results published as part of the WARC Media 100 methodology, ranking campaigns on measured business outcome rather than craft.', source: 'https://mmaglobal.com/smarties/business-impact-index', sourceLabel: 'Read the index ↗' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Leadership', type: 'Community', title: 'MMA Hangar Sessions', copy: 'A new networking series opened under a Human Side, Built for Conversations concept, deliberately built for talk rather than presentation.' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Creativity', type: 'Research', title: 'Insights that Matter: Cannes edition', copy: 'Cannes Lions 2026 takeaways compiled from members rather than from the festival programme, with Gözde Onay of Kudos and Ozan Kepenek of Tooplay.', source: 'https://mmaturkiye.org.tr', sourceLabel: 'Read the edition ↗' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Measurement', type: 'Council', title: 'Two working groups on emerging standards', copy: 'Community-Led Marketing takes on measurement, brand fit and trust models. CTV takes on shared terminology, measurement and sector standards.' },
+            { region: 'MEA', country: 'Türkiye', topic: 'Leadership', type: 'Community', title: 'Board widens to the demand side', copy: 'LC Waikiki, Shell and ING joined the board, alongside representatives from Hopi, Migros and Eti, shifting the balance toward brand-side governance.' }
+          ],
+          signals: [
+            {
+              title: 'The measurement problem is largely solved. The operating model is the bottleneck.',
+              lede: 'Seven labs, independently, hit the same wall after the method worked. This is the finding underneath all five proofs.',
+              proofs: [
+                { label: 'AT&T', text: 'Marketers bought in immediately. Colleagues on weekly and monthly cycles did not. The unlock was reframing the conversation with finance and sales around opportunity cost.' },
+                { label: 'Mazda', text: 'Every team carried its own version of the truth. The CX-5 launch read as a home run in agency reporting and flat between test and control. The takeaway offered to members: buy people, not impressions.' },
+                { label: 'Bealls', text: 'A first CMO in a 100-year-old company inherited unusable first-party data. Separating the weather effect from the marketing effect is what unlocked a double-digit increase in marketing investment.' }
+              ],
+              source: 'https://mmaglobal.com/cmosummit2026/what-we-proved',
+              sourceLabel: 'Read the full record ↗'
+            },
+            {
+              title: 'Brand and performance is not the argument. Sequencing is.',
+              lede: 'AT&T refused the framing outright. All ads should perform, they just do different jobs.',
+              proofs: [
+                { label: 'The experiment', text: '550,000 households, test and control cohorts of both prospects and existing customers, brand and offer weight and sequencing varied across roughly ten months.' },
+                { label: 'The result', text: 'Favorable prospects joined at twice the rate. A balanced brand-then-offer sequence transacted at twice the rate of a 100% offer schedule and cut cost per incremental conversion by a third.' },
+                { label: 'Proof status', text: 'Measured in market. The same-budget reallocation upside is modelled under conservative assumptions, not yet measured. AT&T is implementing live.' }
+              ]
+            },
+            {
+              title: 'Creative variation is the binding constraint on AI.',
+              lede: 'AI cannot optimize choices it was never given. Across 29 experiments, that is the first-order explanation of variance.',
+              proofs: [
+                { label: 'The spread', text: 'Average lift near 160%. AT&T above 200%. Uber near 20% to 29% with creative that was all shades of green. Even the weakest result was about 27%.' },
+                { label: 'Three drivers', text: 'Creative variation first, KPI alignment second because a proxy metric will be gamed, signal density third at roughly 15 conversions per creative version.' },
+                { label: 'The real output', text: 'Indeed’s lift was not the achievement. One team, one learning agenda and connected signals across brand, growth, product, legal, procurement and country teams was.' }
+              ]
+            },
+            {
+              title: 'Creative can be allocated with media-grade discipline.',
+              lede: 'Kroger scored a year of live creative and found half its media spend behind low-converting assets.',
+              proofs: [
+                { label: 'The method', text: '2,000 assets, 231 AI-tagged attributes, 105 statistically significant, then a triple gate reduced it to 23 guidelines validated forward on campaigns the model had never seen.' },
+                { label: 'The economics', text: 'Low-converting creative was also buying more expensive impressions: $25 CPA against $11. Reallocating doubles conversions with nothing new created.' },
+                { label: 'What wins', text: 'Real people in relatable food moments appeared in 87% of top-performing Meta creative, against 38% without.' }
+              ]
+            },
+            {
+              title: 'Vision is running ahead of everything that has to deliver it.',
+              lede: 'Two studies measured the gap directly rather than inferring it from case studies.',
+              proofs: [
+                { label: 'MMA and BCG', text: 'Across 60 major CMOs, vision self-rates at 6 out of 10 and outpaces technology, agency, governance, talent and workflow. Cross-functional at-scale AI initiatives rose 6 points to 21%.' },
+                { label: 'MarCaps', text: 'Across 843 firms, 61% claim a shared way of marketing, 42% have it defined, and fewer live it.' }
+              ]
+            },
+            {
+              title: 'The session to be proudest of is the one where the answer was no.',
+              lede: 'Fully agentic brief-to-film was tested on real brands and did not clear the bar. Publishing that is the point.',
+              proofs: [
+                { label: 'The test', text: 'Intuit and Campbell’s with Monks put an end-to-end agentic pipeline against brand-standard output.' },
+                { label: 'The finding', text: 'Speed was real. Effectiveness was not established. The bottleneck moved to performance scoring and brand and legal sign-off rather than disappearing.' },
+                { label: 'The pattern', text: 'Wesley ter Haar’s observation held across the Summit: heavier users of the technology are less bullish about its creative ceiling.' }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: 'q4-2026',
+          quarter: 'Q4 2026',
+          period: 'October — December',
+          status: 'Not open yet',
+          locked: true,
+          summary: 'The quarter has not started. Editorial planning opens once Q3 closes.',
+          strip: [],
+          stories: [],
+          signals: []
+        }
+      ];
+
+      /* =====================================================================
+         STATE
+         ===================================================================== */
+
+      const state = { issueId: ISSUES[0].id, region: null, country: null, topic: null, type: null };
+      const el = id => document.getElementById(id);
+      const currentIssue = () => ISSUES.find(issue => issue.id === state.issueId);
+      const esc = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const unique = values => [...new Set(values)];
+
+      /* Stories matching every active filter except the one named, so chip and
+         tile counts reflect what a click would actually produce. */
+      function matching(except) {
+        return currentIssue().stories.filter(story =>
+          (except === 'region' || !state.region || story.region === state.region) &&
+          (except === 'country' || !state.country || story.country === state.country) &&
+          (except === 'topic' || !state.topic || story.topic === state.topic) &&
+          (except === 'type' || !state.type || story.type === state.type)
+        );
+      }
+      const visibleStories = () => matching(null);
+      const hasFilters = () => Boolean(state.region || state.country || state.topic || state.type);
+
+      /* =====================================================================
+         RENDER: issue chrome
+         ===================================================================== */
+
+      function renderIssueBar() {
+        const bar = el('issueBar');
+        bar.querySelectorAll('.issue-tab').forEach(tab => tab.remove());
+        ISSUES.forEach(issue => {
+          const reading = issue.id === state.issueId;
+          const tab = document.createElement('button');
+          tab.type = 'button';
+          tab.className = 'issue-tab';
+          tab.setAttribute('role', 'tab');
+          tab.setAttribute('aria-current', String(reading));
+          tab.innerHTML = `<strong>${esc(issue.quarter)}</strong><span>${reading ? 'Now reading' : esc(issue.status)}</span>`;
+          if (issue.locked) {
+            tab.disabled = true;
+            tab.title = `${issue.quarter} opens when the quarter closes`;
+          } else {
+            tab.addEventListener('click', () => selectIssue(issue.id));
+          }
+          bar.appendChild(tab);
+        });
+      }
+
+      function renderChrome() {
+        const issue = currentIssue();
+        document.title = `across — ${issue.quarter}`;
+        const mastheadImg = el('mastheadImage');
+        const mastheadFallback = './assets/across-masthead.png';
+        mastheadImg.onerror = () => { mastheadImg.onerror = null; mastheadImg.src = mastheadFallback; };
+        mastheadImg.src = `./assets/across-masthead-${issue.id}.png`;
+        mastheadImg.alt = `across, a quarterly publication from the Marketing + Media Alliance — ${issue.quarter}`;
+        el('mastheadPeriod').textContent = `${issue.quarter} · ${issue.period}`;
+        el('mastheadKind').textContent = issue.status === 'In progress' ? 'Issue in progress' : 'Regional activity report';
+        el('heroEyebrow').textContent = `across / ${issue.quarter}`;
+        el('heroTitle').textContent = issue.heroTitle;
+        el('heroCopy').textContent = issue.heroCopy;
+        el('heroNote').textContent = issue.heroNote;
+        el('heroNoteMeta').innerHTML = issue.heroNoteMeta;
+        el('exploreTitle').innerHTML = issue.exploreTitle;
+        el('signalsTitle').textContent = issue.signalsTitle;
+        el('signalsIntro').textContent = issue.signalsIntro;
+        el('footerNote').textContent = issue.footerNote;
+        el('signalStrip').innerHTML = issue.strip
+          .map(item => `<div class="signal"><span class="signal-value">${esc(item.value)}</span><span class="signal-label">${esc(item.label)}</span></div>`)
+          .join('');
+      }
+
+      /* =====================================================================
+         RENDER: cartogram atlas
+         Every region always occupies its own row, so the layout cannot shift
+         when regions are absent, selected or cleared. Empty regions render
+         disabled rather than disappearing.
+         ===================================================================== */
+
+      function renderAtlas() {
+        const stories = currentIssue().stories;
+        const pool = matching('region');
+
+        el('atlas').innerHTML = REGIONS.map(region => {
+          const inRegion = pool.filter(story => story.region === region);
+          const count = inRegion.length;
+          const total = stories.filter(story => story.region === region).length;
+          const countries = unique(inRegion.map(story => story.country)).slice(0, 4);
+          const topics = unique(inRegion.map(story => story.topic)).slice(0, 3);
+          const active = state.region === region;
+          return `<button type="button" class="atlas-tile" data-region="${esc(region)}"
+                    aria-pressed="${active}" ${total === 0 ? 'disabled' : ''}
+                    aria-label="${esc(region)}, ${count} ${count === 1 ? 'story' : 'stories'}">
+              <span class="atlas-region">${esc(region)} <span class="atlas-count">· ${String(count).padStart(2, '0')}</span></span>
+              <span class="atlas-marks" aria-hidden="true">${Array.from({ length: count }).map(() => '<i></i>').join('')}</span>
+              <span class="atlas-topics">${topics.map(topic => `<em>${esc(topic)}</em>`).join('')}</span>
+              <span class="atlas-countries">${countries.length ? countries.map(esc).join(' · ') : 'No stories in this view'}</span>
+            </button>`;
+        }).join('');
+
+        el('atlas').querySelectorAll('.atlas-tile').forEach(tile => tile.addEventListener('click', () => {
+          const region = tile.dataset.region;
+          state.region = state.region === region ? null : region;
+          state.country = null;
+          render();
+        }));
+      }
+
+      /* =====================================================================
+         RENDER: refine chips
+         ===================================================================== */
+
+      function chipRow(container, key, values, counts) {
+        container.innerHTML = values.map(value => {
+          const count = counts[value] || 0;
+          return `<button type="button" class="chip" data-value="${esc(value)}" aria-pressed="${state[key] === value}" ${count === 0 && state[key] !== value ? 'disabled' : ''}>${esc(value)} <span style="opacity:.5">${String(count).padStart(2, '0')}</span></button>`;
+        }).join('');
+        container.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+          const value = chip.dataset.value;
+          state[key] = state[key] === value ? null : value;
+          render();
+        }));
+      }
+
+      function tally(stories, field) {
+        return stories.reduce((acc, story) => { acc[story[field]] = (acc[story[field]] || 0) + 1; return acc; }, {});
+      }
+
+      function renderRefine() {
+        const stories = currentIssue().stories;
+        const countryRow = el('countryRow');
+
+        if (state.region) {
+          const inRegion = stories.filter(story => story.region === state.region);
+          countryRow.hidden = false;
+          chipRow(el('countryChips'), 'country', unique(inRegion.map(s => s.country)), tally(matching('country').filter(s => s.region === state.region), 'country'));
+        } else {
+          countryRow.hidden = true;
+          el('countryChips').innerHTML = ''; /* drop stale chips from the previous region or issue */
+          state.country = null;
+        }
+
+        chipRow(el('topicChips'), 'topic', unique(stories.map(s => s.topic)), tally(matching('topic'), 'topic'));
+        chipRow(el('typeChips'), 'type', unique(stories.map(s => s.type)), tally(matching('type'), 'type'));
+
+        const shown = visibleStories().length;
+        el('refineCount').innerHTML = `<b>${String(shown).padStart(2, '0')}</b> of ${String(stories.length).padStart(2, '0')} stories in ${esc(currentIssue().quarter)}`;
+        el('resetFilters').disabled = !hasFilters();
+      }
+
+      /* =====================================================================
+         RENDER: story grid
+         ===================================================================== */
+
+      function renderStories() {
+        const matches = visibleStories();
+        if (!matches.length) {
+          el('storyGrid').innerHTML = `<p class="empty">Nothing in this issue matches that combination.<button class="reset" type="button" id="emptyReset">Clear filters</button></p>`;
+          el('emptyReset').addEventListener('click', clearFilters);
+          return;
+        }
+        el('storyGrid').innerHTML = matches.map(story => `
+          <article class="story">
+            <span class="story-meta">${esc(story.type)} <b>${esc(story.region)} · ${esc(story.country)} · ${esc(story.topic)}</b></span>
+            <h3>${esc(story.title)}</h3>
+            <p>${esc(story.copy)}</p>
+            ${story.source ? `<a class="story-source" href="${esc(story.source)}" target="_blank" rel="noreferrer">${esc(story.sourceLabel || 'Read on MMA ↗')}</a>` : ''}
+          </article>`).join('');
+      }
+
+      /* =====================================================================
+         RENDER: signals, expandable with proof and source
+         ===================================================================== */
+
+      function renderSignals() {
+        const signals = currentIssue().signals;
+        const grid = el('signalsGrid');
+        grid.innerHTML = signals.map((signal, index) => `
+          <button type="button" class="signal-card" aria-expanded="false" data-index="${index}">
+            <span class="signal-top">
+              <span class="signal-index">${String(index + 1).padStart(2, '0')} / ${String(signals.length).padStart(2, '0')}</span>
+              <span class="signal-toggle"><span>Evidence</span><i aria-hidden="true"></i></span>
+            </span>
+            <h3>${esc(signal.title)}</h3>
+            <p class="signal-lede">${esc(signal.lede)}</p>
+          </button>`).join('');
+
+        grid.querySelectorAll('.signal-card').forEach(card => card.addEventListener('click', () => {
+          const wasOpen = card.getAttribute('aria-expanded') === 'true';
+          closeSignalPanel();
+          if (!wasOpen) openSignalPanel(card);
+        }));
+      }
+
+      function closeSignalPanel() {
+        const panel = document.getElementById('signalPanel');
+        if (panel) panel.remove();
+        el('signalsGrid').querySelectorAll('.signal-card').forEach(card => {
+          card.setAttribute('aria-expanded', 'false');
+          card.removeAttribute('aria-controls');
+        });
+      }
+
+      function openSignalPanel(card) {
+        const signal = currentIssue().signals[Number(card.dataset.index)];
+
+        const panel = document.createElement('div');
+        panel.id = 'signalPanel';
+        panel.className = 'signal-panel';
+        panel.setAttribute('role', 'region');
+        panel.setAttribute('aria-label', `${signal.title} — evidence`);
+        panel.innerHTML = `
+          <span class="signal-detail-grid">
+            ${signal.proofs.map(proof => `<span class="proof"><strong>${esc(proof.label)}</strong><span>${esc(proof.text)}</span></span>`).join('')}
+          </span>
+          ${signal.source ? `<a class="signal-link" href="${esc(signal.source)}" target="_blank" rel="noreferrer">${esc(signal.sourceLabel || 'Read the source ↗')}</a>` : ''}
+        `;
+
+        placeSignalPanel(panel, Number(card.dataset.index));
+        card.setAttribute('aria-expanded', 'true');
+        card.setAttribute('aria-controls', 'signalPanel');
+      }
+
+      /* Inserts the panel after the last card of the clicked card's row, so cards
+         earlier in that row keep their position and only the rows below shift down. */
+      function placeSignalPanel(panel, index) {
+        const grid = el('signalsGrid');
+        const cards = grid.querySelectorAll('.signal-card');
+        const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+        const rowEnd = Math.min(Math.ceil((index + 1) / columns) * columns - 1, cards.length - 1);
+        cards[rowEnd].after(panel);
+      }
+
+      /* Column count changes at each breakpoint, so the open panel's row-end also moves. */
+      let signalResizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(signalResizeTimer);
+        signalResizeTimer = setTimeout(() => {
+          const openCard = el('signalsGrid').querySelector('.signal-card[aria-expanded="true"]');
+          const panel = document.getElementById('signalPanel');
+          if (!openCard || !panel) return;
+          placeSignalPanel(panel, Number(openCard.dataset.index));
+        }, 150);
+      });
+
+      /* =====================================================================
+         RENDER: archive
+         ===================================================================== */
+
+      function renderArchive() {
+        el('archiveGrid').innerHTML = ISSUES.map(issue => {
+          const reading = issue.id === state.issueId;
+          const link = issue.locked ? 'Locked' : reading ? 'On the page' : `Open ${esc(issue.quarter)} ↗`;
+          return `<button type="button" class="issue-row" data-issue="${esc(issue.id)}" aria-current="${reading}" ${issue.locked ? 'disabled' : ''}>
+            <span class="issue-status">${reading ? 'Now reading' : esc(issue.status)}</span>
+            <span class="issue-quarter">${esc(issue.quarter)}</span>
+            <span class="issue-summary">${esc(issue.summary)}</span>
+            <span class="issue-link">${link}</span>
+          </button>`;
+        }).join('');
+
+        el('archiveGrid').querySelectorAll('.issue-row:not(:disabled)').forEach(row => row.addEventListener('click', () => {
+          if (row.dataset.issue === state.issueId) return;
+          selectIssue(row.dataset.issue);
+          document.getElementById('top').scrollIntoView({ block: 'start' });
+        }));
+      }
+
+      /* =====================================================================
+         ORCHESTRATION
+         ===================================================================== */
+
+      function clearFilters() {
+        state.region = null; state.country = null; state.topic = null; state.type = null;
+        render();
+      }
+
+      const isOpen = issueId => ISSUES.some(issue => issue.id === issueId && !issue.locked);
+
+      function selectIssue(issueId) {
+        if (!isOpen(issueId)) return; /* locked issues are never rendered */
+        state.issueId = issueId;
+        state.region = null; state.country = null; state.topic = null; state.type = null;
+        if (history.replaceState) history.replaceState(null, '', `#${issueId}`);
+        renderIssueBar();
+        renderChrome();
+        renderSignals();
+        render();
+        renderArchive();
+      }
+
+      function render() {
+        renderAtlas();
+        renderRefine();
+        renderStories();
+      }
+
+      el('resetFilters').addEventListener('click', clearFilters);
+
+      /* Deep link support: #q2-2026 opens that issue directly. */
+      const requested = window.location.hash.replace('#', '');
+      selectIssue(isOpen(requested) ? requested : ISSUES[0].id);
+    </script>
+  </body>
+</html>
